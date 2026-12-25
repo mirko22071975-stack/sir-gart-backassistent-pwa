@@ -13,6 +13,7 @@ import { CATEGORIES, RECIPES } from '../src/data/recipes'
 import { ARTICLES } from '../src/data/articles'
 import { HEALTH_DRAFTS } from '../src/data/health-drafts'
 import { getState, publicArticles, setPack } from '../src/store'
+import { film, observed } from '../src/lib/film'
 import { HOUR, MIN, parseNum } from '../src/lib/util'
 import type { JournalEntry, Timer } from '../src/lib/types'
 
@@ -259,5 +260,19 @@ describe('Starter aus dem Einsteigerkurs', () => {
     expect(starterFromFlour('Emmervollkornmehl')).toEqual({ kind: 'vollkorn', flour: 'Emmer', flourType: 'Vollkorn' })
     expect(starterFromFlour('Kamut')).toEqual({ kind: 'individuell', flour: 'Kamut', flourType: '' })
     for (const f of FLOURS) expect(starterFromFlour(f).flour, f).toMatch(/^(Dinkel|Weizen|Roggen|Hartweizen|Emmer|Einkorn)$/)
+  })
+})
+
+describe('Animiertes Starterglas', () => {
+  it('jeder Tag läuft sinnvoll ab und bleibt im Glas', () => {
+    for (let d = 1; d <= 8; d++) for (const s of film(d, 'Roggenvollkornmehl')) { expect(s.dough, `Tag ${d}`).toBeLessThan(0.9); expect(s.ms).toBeGreaterThan(2000); expect(s.text).not.toBe('') }
+    const one = film(1, 'Dinkelvollkornmehl'); expect(one[1]!.text).toContain('50 g Dinkelvollkornmehl')
+    expect(one.findIndex(s => s.pour === 'water')).toBeLessThan(one.findIndex(s => s.band)); expect(one.some(s => s.tool === 'scoop')).toBe(false)
+    expect(film(2, 'x').some(s => s.pour)).toBe(false)
+    for (let d = 3; d <= 8; d++) { const f = film(d, 'x'); expect(f.filter(s => s.tool === 'scoop')).toHaveLength(1); expect(f.filter(s => s.pour)).toHaveLength(2) }
+    const last = film(8, 'x').at(-1)!; expect(last.happy).toBe(true); expect(last.dough / last.band!).toBeGreaterThanOrEqual(2)
+  })
+  it('eigene Beobachtung: 100 % sind genau doppelt so hoch wie die Markierung', () => {
+    const o = observed(5, 100, 2); expect(o.dough / o.band!).toBeCloseTo(2); expect(observed(5, 400, 3).dough).toBeLessThanOrEqual(0.96)
   })
 })
