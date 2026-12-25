@@ -13,6 +13,8 @@ npm test           # Rechen- und Planungslogik
 npm run e2e        # Abläufe im echten Browser (vorher bauen, braucht Playwright)
 ```
 
+Jeder Push auf `main` testet und baut die App und stellt sie über GitHub Pages online: https://mirko22071975-stack.github.io/sir-gart-backassistent-pwa/. Dafür muss einmalig unter *Settings > Pages > Source* „GitHub Actions“ gewählt sein.
+
 `dist/` ist eine reine Dateisammlung und läuft auf jedem Webspace mit HTTPS, auch in einem Unterordner. HTTPS ist Pflicht für Installation, Offline-Betrieb und Benachrichtigungen. `sw.js` und `index.html` sollte der Server nicht lange zwischenspeichern.
 
 ## Aufbau
