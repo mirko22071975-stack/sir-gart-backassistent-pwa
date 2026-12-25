@@ -25,6 +25,7 @@ Jeder Push auf `main` testet und baut die App und stellt sie über GitHub Pages 
 | `src/data` | Rezepte, Wissensartikel, Kurse, Sprüche von Sir Gärt |
 | `src/pages`, `src/ui` | Oberfläche |
 | `src/store.ts` | Datenhaltung (localStorage), Fotos in IndexedDB (`src/lib/photos.ts`) |
+| `src/data/legal.ts` | Anschrift und Kontakt für Impressum und Datenschutzerklärung. Beide Seiten erscheinen erst, wenn die Angaben vollständig sind |
 | `public/content.json` | Zusätzliche Rezepte und Artikel des Betreibers |
 | `docs` | Benachrichtigungen, KI-Schnittstelle, Fahrplan |
 

@@ -12,6 +12,8 @@ import { PizzaPage, PlanPage, ProjectPage, Projects, Timers } from './pages/bake
 import { Leftovers, RecipeForm, RecipePage, Recipes } from './pages/recipes'
 import { Calc, Costs, Pantry, Shopping } from './pages/tools'
 import { ArticlePage, Diary, EntryForm, Help, Learn } from './pages/learn'
+import { SHOW_LEGAL } from './data/legal'
+import { Imprint, Privacy } from './pages/legal'
 import { About, Admin, Community, More, Plans, SettingsPage } from './pages/misc'
 
 const NAV: [string, string, string, string[]][] = [['start', 'home', 'Start', []], ['plan', 'plan', 'Planen', ['projekte', 'projekt', 'pizza', 'woche']], ['timer', 'timer', 'Timer', []], ['rezepte', 'book', 'Rezepte', ['rezept', 'rezeptneu', 'rezeptedit', 'reste']], ['mehr', 'more', 'Mehr', ['starter', 'starteredit', 'starterneu', 'fuettern', 'ansetzen', 'aufwecken', 'rechner', 'kosten', 'vorrat', 'einkauf', 'tagebuch', 'eintrag', 'eintragneu', 'hilfe', 'wissen', 'artikel', 'einstellungen', 'ueber', 'tarife', 'community', 'betreiber']]]
@@ -53,8 +55,10 @@ function screen(page: string, arg: string) {
     case 'tarife': return <Plans />
     case 'community': return <Community />
     case 'betreiber': return <Admin />
-    default: return <Page title="Seite nicht gefunden" back="start"><p>Hier ist nur Mehlstaub.</p></Page>
+    case 'impressum': if (SHOW_LEGAL) return <Imprint />; break
+    case 'datenschutz': if (SHOW_LEGAL) return <Privacy />; break
   }
+  return <Page title="Seite nicht gefunden" back="start"><p>Hier ist nur Mehlstaub.</p></Page>
 }
 /** Prüft jede Sekunde anhand gespeicherter Zielzeiten, was fällig ist. */
 function tick() {
@@ -75,7 +79,7 @@ export function App() {
   const bare = !s.onboarded && page === 'start'
   return <><a className="skip" href="#inhalt" onClick={e => { e.preventDefault(); document.querySelector<HTMLElement>('main h1')?.focus() }}>Zum Inhalt springen</a>
     <div className={`shell${bare ? ' bare' : ''}`}>{!bare && <nav className="side" aria-label="Hauptnavigation"><a className="brand" href="#start">Sir Gärt</a><NavLinks items={SIDE} page={page} /></nav>}
-      <div className="content">{!storageOk && <div className="banner" role="alert">Dieser Browser speichert gerade nichts dauerhaft. Bitte sichere deine Daten in den Einstellungen.</div>}{over > 0 && page !== 'timer' && <a className="banner over" href="#timer">{over === 1 ? 'Ein Timer ist abgelaufen' : `${over} Timer sind abgelaufen`}. Ansehen</a>}{screen(page, arg)}</div></div>
+      <div className="content">{!storageOk && <div className="banner" role="alert">Dieser Browser speichert gerade nichts dauerhaft. Bitte sichere deine Daten in den Einstellungen.</div>}{over > 0 && page !== 'timer' && <a className="banner over" href="#timer">{over === 1 ? 'Ein Timer ist abgelaufen' : `${over} Timer sind abgelaufen`}. Ansehen</a>}{screen(page, arg)}{SHOW_LEGAL && <footer className="legal"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></footer>}</div></div>
     {!bare && <nav className="tabs" aria-label="Hauptnavigation"><NavLinks items={NAV} page={page} /></nav>}
     <FlourList /><div className="toasts" role="status" aria-live="polite">{toasts.map(x => <div key={x.id} className="toast"><span>{x.text}</span>{x.undo && <Btn small onClick={() => { x.undo!(); dropToast(x.id) }}>Rückgängig</Btn>}<button aria-label="Hinweis schließen" onClick={() => dropToast(x.id)}><Icon n="x" size={18} /></button></div>)}</div></>
 }
