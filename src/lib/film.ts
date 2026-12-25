@@ -1,3 +1,5 @@
+import type { Product } from './types'
+
 /** Bilderfolge für das animierte Starterglas im Einsteigerkurs. Füllhöhen: 1 = randvoll, 100 g Ansatz = 0,2. */
 export interface Shot {
   title: string; text: string; ms: number
@@ -50,3 +52,53 @@ export const observed = (day: number, rise: number, bubbles: number): Shot => {
   const base = day < 3 ? FIRST : FED
   return { title: '', text: '', ms: 0, dough: Math.min(0.96, lift(base, rise)), band: base, bubbles, clock: 'heute' }
 }
+
+/** Glasfolge für den Fütterungsrechner mit den echten Mengen in Gramm. */
+export function feedFilm(m: { seed: number; flour: number; water: number; total: number }, flour: string, hours: string, g: (n: number) => string): Shot[] {
+  const k = m.total > 0 ? FED / m.total : 0, a = k * m.seed, b = a + k * m.flour, c = b + k * m.water
+  return [
+    { title: 'Deine Mengen', text: `${g(m.seed)} g Starter, ${g(m.flour)} g ${flour} und ${g(m.water)} g Wasser.`, ms: 2600, dough: a, flour: b, water: c, bubbles: 0 },
+    { title: 'Starter abwiegen', text: `${g(m.seed)} g Starter ins saubere Glas geben.`, ms: 2400, dough: a, bubbles: 1 },
+    { title: 'Mehl dazu', text: `${g(m.flour)} g ${flour}.`, ms: 2600, dough: a, flour: b, pour: 'flour', bubbles: 0 },
+    { title: 'Wasser dazu', text: `${g(m.water)} g Wasser.`, ms: 2600, dough: a, flour: b, water: c, pour: 'water', bubbles: 0 },
+    { title: 'Umrühren', text: 'Verrühren, bis kein trockenes Mehl mehr zu sehen ist.', ms: 3000, dough: FED, tool: 'stir', bubbles: 0 },
+    { title: 'Markieren', text: 'Gummiband auf Höhe der Oberfläche setzen, Deckel nur auflegen.', ms: 2800, dough: FED, band: FED, lid: true, bubbles: 0, clock: 'Start' },
+    { title: 'Reifen lassen', text: `Ein kräftiger Starter verdoppelt sich etwa. Der Höhepunkt ist geschätzt nach ${hours} erreicht.`, ms: 4600, dough: FED * 2, band: FED, lid: true, bubbles: 3, clock: `ca. ${hours}` },
+  ]
+}
+
+/** Teigszene von der Seite. Alle Zahlen gleiten von Bild zu Bild. */
+export interface DoughPose { w: number; h: number; dent: number; tipX: number; tipY: number; flap: number; finger: number; brown: number; gas: number }
+export interface DoughShot { title: string; text: string; ms: number; pose: DoughPose; slow?: boolean; bowl?: boolean; turn?: boolean; oven?: boolean; tag?: string }
+const P: DoughPose = { w: 76, h: 62, dent: 0, tipX: 176, tipY: 196, flap: 0, finger: 0, brown: 0, gas: 0.3 }
+
+export const FOLD_FILM: DoughShot[] = [
+  { title: 'Hände anfeuchten', text: 'Mit nassen Händen klebt der Teig weniger.', ms: 2400, bowl: true, pose: { ...P, w: 80, h: 50 } },
+  { title: 'Seite greifen und hochziehen', text: 'Eine Seite des Teigs greifen und sanft nach oben dehnen. Nur so weit, dass er nicht reißt.', ms: 3200, bowl: true, pose: { ...P, w: 78, h: 50, flap: 1, tipX: 196, tipY: 88 } },
+  { title: 'Zur Mitte falten', text: 'Den gedehnten Teig über die Mitte legen.', ms: 3200, bowl: true, pose: { ...P, w: 74, h: 54, flap: 1, tipX: 92, tipY: 190 } },
+  { title: 'Schüssel drehen', text: 'Um eine Vierteldrehung weiterdrehen und wiederholen, bis alle vier Seiten gefaltet sind.', ms: 3200, bowl: true, turn: true, pose: { ...P, w: 72, h: 62 } },
+  { title: 'Ruhen lassen', text: 'Abdecken und etwa 30 Minuten warten. Meist reichen zwei bis vier Durchgänge. Dinkel lieber sanfter, reinen Roggenteig gar nicht falten.', ms: 4200, bowl: true, slow: true, pose: { ...P, w: 80, h: 58, gas: 0.6 } },
+]
+const press = { finger: 1, dent: 26 }
+export const FINGER_FILM: DoughShot[] = [
+  { title: 'Finger eindrücken', text: 'Finger bemehlen und etwa einen Zentimeter tief in den Teigling drücken.', ms: 2800, pose: { ...P, w: 70, h: 62, ...press } },
+  { title: 'Springt sofort zurück', text: 'Die Delle ist gleich wieder weg: noch zu früh. Weiter gehen lassen.', ms: 3400, tag: 'zu früh', pose: { ...P, w: 70, h: 62 } },
+  { title: 'Später noch einmal', text: 'Der Teigling ist größer geworden. Wieder vorsichtig eindrücken.', ms: 3000, pose: { ...P, w: 78, h: 78, gas: 0.7, ...press } },
+  { title: 'Kommt langsam zurück', text: 'Die Delle schließt sich langsam und nicht ganz: guter Zeitpunkt zum Backen.', ms: 4600, slow: true, tag: 'bereit', pose: { ...P, w: 78, h: 78, gas: 0.7, dent: 9 } },
+  { title: 'Zu lange gewartet', text: 'Der Teigling wirkt schlaff und läuft breit.', ms: 3000, pose: { ...P, w: 92, h: 62, gas: 1, ...press } },
+  { title: 'Die Delle bleibt', text: 'Der Teig bleibt eingedrückt oder sackt ein: zu spät, sofort backen.', ms: 4000, slow: true, tag: 'zu spät', pose: { ...P, w: 96, h: 54, gas: 1, dent: 25 } },
+]
+export const GARE_FILM: DoughShot[] = [
+  { title: 'Teig ist gemischt', text: 'Die Stockgare beginnt. Der ganze Teig reift am Stück in der Schüssel.', ms: 2800, bowl: true, pose: { ...P, w: 68, h: 44, gas: 0 } },
+  { title: 'Stockgare', text: 'Gas, Aroma und Struktur entstehen. Der Teig wird größer und luftiger.', ms: 4600, bowl: true, slow: true, pose: { ...P, w: 84, h: 72, gas: 0.8 } },
+  { title: 'Formen', text: 'Den Teig aus der Schüssel nehmen und mit etwas Spannung rund oder länglich formen.', ms: 3000, pose: { ...P, w: 58, h: 60, gas: 0.4 } },
+  { title: 'Stückgare', text: 'Der Teigling geht noch einmal auf. Im Kühlschrank läuft das langsamer.', ms: 4400, slow: true, pose: { ...P, w: 70, h: 70, gas: 0.8 } },
+  { title: 'Backen', text: 'In der Hitze geht der Teigling noch einmal kräftig auf. Das ist der Ofentrieb.', ms: 4800, slow: true, oven: true, pose: { ...P, w: 74, h: 88, gas: 0, brown: 1 } },
+]
+export const ARTICLE_FILMS: Record<string, { title: string; shots: DoughShot[] }> = {
+  'dehnen-falten': { title: 'So wird gefaltet', shots: FOLD_FILM },
+  'untergare-uebergare': { title: 'Die Fingerprobe', shots: FINGER_FILM },
+  'stockgare-stueckgare': { title: 'Vom Teig zum Brot', shots: GARE_FILM },
+}
+const FINGER: Product[] = ['sauerteigbrot', 'dinkelbrot', 'vollkornbrot', 'broetchen', 'baguette', 'suess']
+export const stepFilm = (key: string, product: Product) => key === 'fold' ? FOLD_FILM : key === 'proof' && FINGER.includes(product) ? FINGER_FILM : null

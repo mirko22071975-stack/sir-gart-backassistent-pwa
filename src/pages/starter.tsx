@@ -10,8 +10,8 @@ import { COURSE, READY_RULES, REVIVE, SHOP, STARTER_KINDS, FLOURS, starterFromFl
 import { logFeeding, newStarter, patch, put, remove, set, toast, useApp } from '../store'
 import { Area, Btn, Card, Check, Empty, Field, Icon, Note, Num, Page, Photo, PhotoBtn, Seg, Select, Stat, Text, useNow } from '../ui/kit'
 import { Sir } from '../ui/art'
-import { Glass, GlassFilm } from '../ui/glass'
-import { observed } from '../lib/film'
+import { Glass, GlassFilm, Player } from '../ui/glass'
+import { feedFilm, observed } from '../lib/film'
 import { starterMood } from './home'
 
 export function Starters() {
@@ -90,6 +90,7 @@ export function Feed({ id }: { id: string }) {
       {Math.abs(sum - 100) > 0.5 && <Note tone="warn">Die Mehlanteile ergeben {fmt(sum, 1)} %, nicht 100 %.</Note>}
     </Card>
     <Card title="So viel brauchst du" tone="sage"><dl className="recipe-list"><div><dt>Sauerteigstarter</dt><dd>{fmtG(res.seed)} g</dd></div>{mix.map((p, i) => <div key={i}><dt>{p.name || 'Mehl'}</dt><dd>{fmtG((res.flour * p.pct) / 100)} g</dd></div>)}<div><dt>Wasser</dt><dd>{fmtG(res.water)} g</dd></div><div className="sum"><dt>Gesamt</dt><dd>{fmtG(res.total)} g</dd></div></dl>
+      <Player auto={false} shots={feedFilm(res, mix.length > 1 ? 'Mehlmischung' : mix[0]?.name || 'Mehl', duration(Math.round(ripe * 4) * 15), fmtG)} render={x => <Glass shot={x} flour={mix[0]?.name ?? ''} label={`${x.title}: ${x.text}`} />} />
       <p>Hydration danach: <strong>{fmt(res.hydration)} %</strong><br />Höhepunkt geschätzt nach <strong>{duration(Math.round(ripe * 4) * 15)}</strong> bei {fmt(temp, 1)} °C</p>
       {st && mode === 'total' && res.seed > st.amount && <Note tone="warn">Du brauchst {fmtG(res.seed)} g, hinterlegt sind {fmtG(st.amount)} g. Wähle ein höheres Verhältnis oder eine kleinere Menge.</Note>}
       {st ? <><Text label="Zeitpunkt (leer = jetzt)" type="datetime-local" value={at} onChange={setAt} /><Text label="Notiz" value={note} onChange={setNote} placeholder="Geruch, Blasen, Auffälliges" /><Btn kind="primary" icon="check" disabled={Math.abs(sum - 100) > 0.5} onClick={save}>Fütterung speichern</Btn></> : <p><a href="#starterneu">Lege einen Starter an</a>, um Fütterungen zu speichern.</p>}

@@ -13,7 +13,7 @@ import { CATEGORIES, RECIPES } from '../src/data/recipes'
 import { ARTICLES } from '../src/data/articles'
 import { HEALTH_DRAFTS } from '../src/data/health-drafts'
 import { getState, publicArticles, setPack } from '../src/store'
-import { film, observed } from '../src/lib/film'
+import { ARTICLE_FILMS, feedFilm, film, observed, stepFilm } from '../src/lib/film'
 import { HOUR, MIN, parseNum } from '../src/lib/util'
 import type { JournalEntry, Timer } from '../src/lib/types'
 
@@ -274,5 +274,17 @@ describe('Animiertes Starterglas', () => {
   })
   it('eigene Beobachtung: 100 % sind genau doppelt so hoch wie die Markierung', () => {
     const o = observed(5, 100, 2); expect(o.dough / o.band!).toBeCloseTo(2); expect(observed(5, 400, 3).dough).toBeLessThanOrEqual(0.96)
+  })
+})
+
+describe('Weitere Animationen', () => {
+  it('Fütterung zeigt die berechneten Mengen im richtigen Verhältnis', () => {
+    const f = feedFilm({ seed: 30, flour: 60, water: 60, total: 150 }, 'Dinkel 630', '5 Std.', String), a = f[0]!
+    expect(a.text).toBe('30 g Starter, 60 g Dinkel 630 und 60 g Wasser.'); expect((a.flour! - a.dough) / a.dough).toBeCloseTo(2); expect((a.water! - a.flour!) / a.dough).toBeCloseTo(2)
+    expect(feedFilm({ seed: 0, flour: 0, water: 0, total: 0 }, '', '', String).every(s => Number.isFinite(s.dough))).toBe(true)
+  })
+  it('Teigfilme gehören zu vorhandenen Artikeln und passenden Schritten', () => {
+    for (const [id, f] of Object.entries(ARTICLE_FILMS)) { expect(ARTICLES.some(a => a.id === id), id).toBe(true); expect(f.shots.length).toBeGreaterThan(4) }
+    expect(stepFilm('proof', 'roggenbrot')).toBeNull(); expect(stepFilm('proof', 'pizza')).toBeNull(); expect(stepFilm('proof', 'dinkelbrot')).not.toBeNull(); expect(stepFilm('mix', 'dinkelbrot')).toBeNull()
   })
 })

@@ -14,15 +14,15 @@ export function Sir({ level = 0.6, mood = 'gut', size }: { level?: number; mood?
       <g clipPath={`url(#${id})`}>
         <g className="dough" style={{ transform: `translateY(${y}px)` }}>
           <path d="M30 10q20-14 42-6t40-2 40 2 40 4v200H30z" fill="#ecd3a4" /><path d="M140 0q30-2 52 8v200h-34z" fill="#dcbb84" opacity=".7" />
-          {[[62, 22, 5], [84, 14, 3.5], [150, 20, 6], [128, 12, 3], [58, 60, 4], [160, 56, 4.5], [72, 96, 6], [148, 92, 5], [108, 108, 4], [92, 78, 3]].map(([x, cy, r], i) => <circle key={i} cx={x} cy={cy} r={r} fill="#fbeccb" stroke="#cfa869" strokeWidth="1.5" />)}
+          {[[62, 22, 5], [84, 14, 3.5], [150, 20, 6], [128, 12, 3], [58, 60, 4], [160, 56, 4.5], [72, 96, 6], [148, 92, 5], [108, 108, 4], [92, 78, 3]].map(([x, cy, r], i) => <circle key={i} cx={x} cy={cy} r={r} className="sirbub" style={{ animationDelay: `${(i % 5) * 0.25}s` }} fill="#fbeccb" stroke="#cfa869" strokeWidth="1.5" />)}
         </g>
       </g>
       <path d="M52 92h116q8 12 8 28v106q0 18-18 18H62q-18 0-18-18V120q0-16 8-28z" fill="none" stroke="#4a3426" strokeWidth="4.5" />
       <path d="M57 122v88" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".75" />
       <rect x="44" y="80" width="132" height="15" rx="6" fill="#b04f2c" stroke="#4a3426" strokeWidth="4" />
       <path d="M50 78q60 9 120 0l-6-9H56z" fill="#2f3b2f" /><path d="M71 71 67 20q43-12 86 0l-4 51q-39 8-78 0z" fill="#3c4b3b" /><path d="M70 60q40 9 80 0l1-13q-41 8-82 0z" fill="#b04f2c" /><path d="M134 17q10 1 19 3l-4 51-16 3z" fill="#2b372b" />
-      <circle cx="86" cy="142" r="6" fill="#2b1d12" /><circle cx="88" cy="140" r="2" fill="#fff" />
-      <circle cx="134" cy="142" r="6" fill="#2b1d12" /><circle cx="136" cy="140" r="2" fill="#fff" />
+      <g className="blink"><circle cx="86" cy="142" r="6" fill="#2b1d12" /><circle cx="88" cy="140" r="2" fill="#fff" />
+      <circle cx="134" cy="142" r="6" fill="#2b1d12" /><circle cx="136" cy="140" r="2" fill="#fff" /></g>
       <circle cx="134" cy="142" r="17" fill="#fff" fillOpacity=".25" stroke="#c08a2d" strokeWidth="4" /><path d="M150 150q10 22 4 44" fill="none" stroke="#c08a2d" strokeWidth="2.5" />
       <path d={mood === 'hungrig' ? 'M76 128l16 5' : 'M76 129q8-7 18-2'} stroke="#4a3426" strokeWidth="4" strokeLinecap="round" fill="none" />
       <path d="M110 167c-8-12-26-8-30 0-4 7-12 6-15 1 1 15 22 19 34 10q6-4 11-5 5 1 11 5c12 9 33 5 34-10-3 5-11 6-15-1-4-8-22-12-30 0z" fill="#4a3426" />

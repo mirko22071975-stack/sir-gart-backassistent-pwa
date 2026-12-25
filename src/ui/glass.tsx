@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { film, type Shot } from '../lib/film'
 import { fmt } from '../lib/util'
 import { Btn, Card } from './kit'
@@ -33,23 +33,28 @@ export function Glass({ shot: s, flour, label }: { shot: Shot; flour: string; la
     {s.clock && <text className="gtext clock" x="120" y="28" textAnchor="middle">{s.clock}</text>}
   </svg>
 }
-const NAMES = ['Ansetzen', 'Umrühren', 'Erste Fütterung', 'Dranbleiben', 'Füttern', 'Füttern', 'Zweimal am Tag', 'Kraft aufbauen']
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+interface Basic { title: string; text: string; ms: number }
 
+/** Abspielgerät für alle Bilderfolgen: startet einmal, sobald es zu sehen ist, und lässt sich anhalten und Schritt für Schritt durchgehen. */
+export function Player<S extends Basic>({ shots, render, note, head, id = 0, auto = true }: { shots: S[]; render: (s: S) => ReactNode; note?: string; head?: ReactNode; id?: number; auto?: boolean }) {
+  const [seen, setSeen] = useState(id), [i, setI] = useState(0), [on, setOn] = useState(false), box = useRef<HTMLDivElement>(null), n = Math.min(i, shots.length - 1), s = shots[n]!, last = n >= shots.length - 1
+  if (seen !== id) { setSeen(id); setI(0); setOn(!still()) }
+  useEffect(() => { if (!auto || still() || !box.current) return; const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { setOn(true); o.disconnect() } }, { threshold: 0.6 }); o.observe(box.current); return () => o.disconnect() }, [auto])
+  useEffect(() => { if (!on) return; const t = setTimeout(() => { if (last) setOn(false); else setI(n + 1) }, s.ms); return () => clearTimeout(t) }, [on, n, id, last, s.ms])
+  const step = (k: number) => { setOn(false); setI(k) }
+  return <div className={`film${on ? ' playing' : ''}`}><div ref={box}>{render(s)}</div>
+    <div className="film-txt">{head}
+      <div className="shot" aria-live={on ? 'off' : 'polite'}><h3>{n + 1}. {s.title}</h3><p>{s.text}</p></div>
+      <div className="dots" aria-hidden="true">{shots.map((_, k) => <i key={k} className={k <= n ? 'on' : ''} />)}</div>
+      <div className="row"><Btn small onClick={() => step(Math.max(0, n - 1))}>Zurück</Btn><Btn small kind="primary" onClick={() => { if (on) setOn(false); else { if (last) setI(0); setOn(true) } }}>{on ? 'Pause' : last ? 'Noch einmal' : 'Abspielen'}</Btn><Btn small onClick={() => step(Math.min(shots.length - 1, n + 1))}>Weiter</Btn></div>
+      {note && <small>{note}</small>}
+    </div></div>
+}
+const NAMES = ['Ansetzen', 'Umrühren', 'Erste Fütterung', 'Dranbleiben', 'Füttern', 'Füttern', 'Zweimal am Tag', 'Kraft aufbauen']
 export function GlassFilm({ day, flour }: { day: number; flour: string }) {
-  const [d, setD] = useState(Math.min(8, Math.max(1, day))), shots = film(d, flour), [i, setI] = useState(0), [on, setOn] = useState(false), box = useRef<HTMLDivElement>(null), s = shots[Math.min(i, shots.length - 1)]!, last = i >= shots.length - 1
-  // Startet einmal von selbst, sobald das Glas zu sehen ist.
-  useEffect(() => { if (still() || !box.current) return; const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { setOn(true); o.disconnect() } }, { threshold: 0.6 }); o.observe(box.current); return () => o.disconnect() }, [])
-  useEffect(() => { if (!on) return; const t = setTimeout(() => { if (last) setOn(false); else setI(i + 1) }, s.ms); return () => clearTimeout(t) }, [on, i, d, last, s.ms])
-  const pick = (n: number) => { setD(n); setI(0); setOn(!still()) }, step = (n: number) => { setOn(false); setI(n) }
-  return <Card title="So geht’s im Glas"><div className="film">
-    <div ref={box}><Glass shot={s} flour={flour} label={`Tag ${d}, ${s.title}: ${s.text}`} /></div>
-    <div className="film-txt">
-      <div className="days" role="group" aria-label="Kurstag">{NAMES.map((n, k) => <button key={k} type="button" aria-label={`Tag ${k + 1}: ${n}`} aria-pressed={d === k + 1} onClick={() => pick(k + 1)}>{k + 1}</button>)}</div>
-      <p className="film-day">Tag {d}: {NAMES[d - 1]}</p>
-      <div className="shot" aria-live={on ? 'off' : 'polite'}><h3>{i + 1}. {s.title}</h3><p>{s.text}</p></div>
-      <div className="dots" aria-hidden="true">{shots.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
-      <div className="row"><Btn small onClick={() => step(Math.max(0, i - 1))}>Zurück</Btn><Btn small kind="primary" onClick={() => { if (on) setOn(false); else { if (last) setI(0); setOn(true) } }}>{on ? 'Pause' : last ? 'Noch einmal' : 'Abspielen'}</Btn><Btn small onClick={() => step(Math.min(shots.length - 1, i + 1))}>Weiter</Btn></div>
-      <small>Beispielhafter Verlauf. Dein Starter kann schneller oder langsamer sein.</small>
-    </div></div></Card>
+  const [d, setD] = useState(Math.min(8, Math.max(1, day)))
+  return <Card title="So geht’s im Glas"><Player id={d} shots={film(d, flour)} note="Beispielhafter Verlauf. Dein Starter kann schneller oder langsamer sein."
+    render={s => <Glass shot={s} flour={flour} label={`Tag ${d}, ${s.title}: ${s.text}`} />}
+    head={<><div className="days" role="group" aria-label="Kurstag">{NAMES.map((n, k) => <button key={k} type="button" aria-label={`Tag ${k + 1}: ${n}`} aria-pressed={d === k + 1} onClick={() => setD(k + 1)}>{k + 1}</button>)}</div><p className="film-day">Tag {d}: {NAMES[d - 1]}</p></>} /></Card>
 }

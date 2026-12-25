@@ -10,6 +10,8 @@ import { FLOURS } from '../data/content'
 import { publicArticles, allRecipes, put, remove, useApp } from '../store'
 import { Area, Btn, Card, Check, Empty, Icon, Note, Num, Page, Photo, PhotoBtn, Select, Stars, Text } from '../ui/kit'
 import { BakeArt } from '../ui/art'
+import { DoughFilm } from '../ui/dough'
+import { ARTICLE_FILMS } from '../lib/film'
 
 const dstr = (iso: string) => parseDate(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
 export function Diary() {
@@ -62,5 +64,5 @@ export function Rich({ text }: { text: string }) {
 export function ArticlePage({ id }: { id: string }) {
   const s = useApp(), a = [...s.articles, ...publicArticles(s)].find(x => x.id === id)
   if (!a) return <Page title="Artikel nicht gefunden" back="wissen"><p>Diesen Artikel gibt es nicht, oder er wird noch fachlich geprüft.</p></Page>
-  return <Page title={a.title} back="wissen" lead={a.summary}><article className="read">{a.health && !a.reviewed && <Note>Dieser Text beruht auf den unten genannten Quellen. Die redaktionelle Endprüfung steht noch aus.</Note>}<Rich text={a.body} />{a.sources.length > 0 && <section className="src"><h2>Quellen</h2><ul>{a.sources.map(x => <li key={x.url}>{/^https:\/\//.test(x.url) ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a> : x.title}</li>)}</ul></section>}{a.health && <small>Allgemeine Information, kein Ersatz für ärztliche oder individuelle Ernährungsberatung.</small>}</article></Page>
+  return <Page title={a.title} back="wissen" lead={a.summary}><article className="read">{a.health && !a.reviewed && <Note>Dieser Text beruht auf den unten genannten Quellen. Die redaktionelle Endprüfung steht noch aus.</Note>}{ARTICLE_FILMS[a.id] && <Card title={ARTICLE_FILMS[a.id]!.title}><DoughFilm shots={ARTICLE_FILMS[a.id]!.shots} /></Card>}<Rich text={a.body} />{a.sources.length > 0 && <section className="src"><h2>Quellen</h2><ul>{a.sources.map(x => <li key={x.url}>{/^https:\/\//.test(x.url) ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a> : x.title}</li>)}</ul></section>}{a.health && <small>Allgemeine Information, kein Ersatz für ärztliche oder individuelle Ernährungsberatung.</small>}</article></Page>
 }
