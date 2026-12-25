@@ -14,6 +14,8 @@ import { ARTICLES } from '../src/data/articles'
 import { HOUR, MIN, parseNum } from '../src/lib/util'
 import type { JournalEntry, Timer } from '../src/lib/types'
 
+import { FLOURS, starterFromFlour } from '../src/data/content'
+
 const rec = (id: string) => RECIPES.find(r => r.id === id)!
 const at = (s: string) => new Date(s).getTime()
 
@@ -236,5 +238,18 @@ describe('Kalender', () => {
     expect(s).toContain('RRULE:FREQ=DAILY;INTERVAL=1'); expect(s).toContain('SUMMARY:Füttern\\; jetzt\\, bitte'); expect(s).toContain('BEGIN:VALARM')
     for (const l of s.split('\r\n')) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75)
     expect(s.replace(/\r\n /g, '')).toContain('ä'.repeat(120) + '\\nZeile')
+  })
+})
+
+describe('Starter aus dem Einsteigerkurs', () => {
+  it('leitet Art, Mehl und Type für jede Mehlsorte ab', () => {
+    expect(starterFromFlour('Dinkelvollkornmehl')).toEqual({ kind: 'dinkelvollkorn', flour: 'Dinkel', flourType: 'Vollkorn' })
+    expect(starterFromFlour('Dinkelmehl Type 630')).toEqual({ kind: 'dinkel', flour: 'Dinkel', flourType: '630' })
+    expect(starterFromFlour('Roggenmehl Type 1150')).toEqual({ kind: 'roggen', flour: 'Roggen', flourType: '1150' })
+    expect(starterFromFlour('Pizzamehl Tipo 00')).toEqual({ kind: 'weizen', flour: 'Weizen', flourType: 'Tipo 00' })
+    expect(starterFromFlour('Hartweizenmehl (Semola)')).toEqual({ kind: 'individuell', flour: 'Hartweizen', flourType: 'Semola' })
+    expect(starterFromFlour('Emmervollkornmehl')).toEqual({ kind: 'vollkorn', flour: 'Emmer', flourType: 'Vollkorn' })
+    expect(starterFromFlour('Kamut')).toEqual({ kind: 'individuell', flour: 'Kamut', flourType: '' })
+    for (const f of FLOURS) expect(starterFromFlour(f).flour, f).toMatch(/^(Dinkel|Weizen|Roggen|Hartweizen|Emmer|Einkorn)$/)
   })
 })

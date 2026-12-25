@@ -19,11 +19,19 @@ export const STARTER_KINDS = {
 } as const
 
 /** Auswahlvorschläge für alle Mehlfelder. Freie Eingabe bleibt möglich. */
-export const FLOURS = ['Dinkelvollkornmehl', 'Dinkelmehl Type 630', 'Dinkelmehl Type 812', 'Dinkelmehl Type 1050', 'Weizenvollkornmehl', 'Weizenmehl Type 550', 'Weizenmehl Type 1050', 'Roggenvollkornmehl', 'Roggenmehl Type 1150', 'Pizzamehl Tipo 00', 'Hartweizenmehl (Semola)', 'Emmervollkornmehl']
+export const FLOURS = ['Dinkelvollkornmehl', 'Dinkelmehl Type 630', 'Dinkelmehl Type 812', 'Dinkelmehl Type 1050', 'Weizenvollkornmehl', 'Weizenmehl Type 550', 'Weizenmehl Type 1050', 'Roggenvollkornmehl', 'Roggenmehl Type 1150', 'Pizzamehl Tipo 00', 'Hartweizenmehl (Semola)', 'Emmervollkornmehl', 'Einkornvollkornmehl']
+
+/** Leitet aus dem Mehl im Einsteigerkurs die Angaben für den fertigen Starter ab. */
+export function starterFromFlour(name: string): { kind: keyof typeof STARTER_KINDS; flour: string; flourType: string } {
+  const [, raw = name.trim(), whole, rest = ''] = /^(.+?)(vollkorn)?mehl\b\s*(.*)$/i.exec(name.trim()) ?? []
+  const flour = raw === 'Pizza' ? 'Weizen' : raw, flourType = whole ? 'Vollkorn' : rest.replace(/^Type\s+|[()]/g, '')
+  const kind = flour === 'Dinkel' ? (whole ? 'dinkelvollkorn' : 'dinkel') : flour === 'Roggen' ? 'roggen' : flour === 'Weizen' ? 'weizen' : whole ? 'vollkorn' : 'individuell'
+  return { kind, flour, flourType }
+}
 
 export interface CourseStep { id: string; day: number; title: string; text: string }
 export const COURSE: CourseStep[] = [
-  { id: 'k1', day: 1, title: 'Ansetzen', text: '50 g Vollkornmehl deiner Wahl mit 50 g lauwarmem Wasser (etwa 28 °C) in einem sauberen, hohen Glas verrühren. Deckel nur auflegen. An einen Platz mit 24 bis 26 °C stellen.' },
+  { id: 'k1', day: 1, title: 'Ansetzen', text: '50 g Mehl deiner Wahl mit 50 g lauwarmem Wasser (etwa 28 °C) in einem sauberen, hohen Glas verrühren. Deckel nur auflegen. An einen Platz mit 24 bis 26 °C stellen.' },
   { id: 'k2', day: 2, title: 'Beobachten', text: 'Einmal kräftig umrühren. Noch nicht füttern. Erste Blasen sind möglich, aber kein Muss.' },
   { id: 'k3', day: 3, title: 'Erste Fütterung', text: '50 g vom Ansatz behalten, mit 50 g Mehl und 50 g Wasser verrühren. Den Rest entsorgen, denn in den ersten Tagen ist er noch nicht zum Verzehr geeignet.' },
   { id: 'k4', day: 4, title: 'Dranbleiben', text: 'Wieder 50 g behalten, mit je 50 g Mehl und Wasser füttern. Oft wird es jetzt ruhiger als am Anfang. Das ist normal: Die Bakteriengemeinschaft stellt sich um.' },
