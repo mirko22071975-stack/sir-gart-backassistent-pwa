@@ -7,7 +7,7 @@ import type { JournalEntry } from '../lib/types'
 import { fmt, isoDate, parseDate, uid } from '../lib/util'
 import { TOPICS } from '../data/articles'
 import { FLOURS } from '../data/content'
-import { allArticles, allRecipes, put, remove, useApp } from '../store'
+import { publicArticles, allRecipes, put, remove, useApp } from '../store'
 import { Area, Btn, Card, Check, Empty, Icon, Note, Num, Page, Photo, PhotoBtn, Select, Stars, Text } from '../ui/kit'
 import { BakeArt } from '../ui/art'
 
@@ -48,8 +48,8 @@ export function Help({ id }: { id: string }) {
       <Card title="Mögliche Ursachen" tone="paper"><ol className="causes">{f.map(c => <li key={c.cause}><h3>{CAUSES[c.cause].title} <span className={`badge ${c.level === 'möglich' ? '' : 'likely'}`}>{c.level}</span></h3><p>{CAUSES[c.cause].why}</p>{c.reasons.length > 0 && <ul className="why">{[...new Set(c.reasons)].map(r => <li key={r}>{r}</li>)}</ul>}<p><strong>Nächstes Mal:</strong> {CAUSES[c.cause].todo}</p></li>)}</ol><Note>Das ist eine Einschätzung nach festen Regeln, keine sichere Diagnose. Ob etwas noch essbar ist, lässt sich so nicht beurteilen. <a href="#artikel-sicherheit">Hinweise zur Sicherheit</a></Note></Card></div>}</Page>
 }
 export function Learn() {
-  const s = useApp(), [q, setQ] = useState(''), t = q.trim().toLowerCase(), all = allArticles(s).filter(a => !t || `${a.title} ${a.summary} ${a.body}`.toLowerCase().includes(t)), topics = [...TOPICS, ...new Set(all.map(a => a.topic).filter(x => !TOPICS.includes(x)))]
-  return <Page title="Sir Gärt erklärt" lead="Verständliches Wissen ohne Mythen."><input className="search" type="search" aria-label="Artikel durchsuchen" placeholder="Zum Beispiel Hydration oder Phytinsäure" value={q} onChange={e => setQ(e.target.value)} />{topics.filter(g => all.some(a => a.topic === g)).map(g => <section key={g}><h2 className="sub">{g}</h2><div className="arts">{all.filter(a => a.topic === g).map(a => <a key={a.id} href={`#artikel-${a.id}`}><strong>{a.title}</strong><small>{a.summary}</small></a>)}</div></section>)}{!all.length && <Empty><p>Dazu gibt es noch keinen Artikel.</p></Empty>}</Page>
+  const s = useApp(), [q, setQ] = useState(''), t = q.trim().toLowerCase(), all = publicArticles(s).filter(a => !t || `${a.title} ${a.summary} ${a.body}`.toLowerCase().includes(t)), topics = [...TOPICS, ...new Set(all.map(a => a.topic).filter(x => !TOPICS.includes(x)))]
+  return <Page title="Sir Gärt erklärt" lead="Verständliches Wissen ohne Mythen."><input className="search" type="search" aria-label="Artikel durchsuchen" placeholder="Zum Beispiel Hydration oder Autolyse" value={q} onChange={e => setQ(e.target.value)} />{topics.filter(g => all.some(a => a.topic === g)).map(g => <section key={g}><h2 className="sub">{g}</h2><div className="arts">{all.filter(a => a.topic === g).map(a => <a key={a.id} href={`#artikel-${a.id}`}><strong>{a.title}</strong><small>{a.summary}</small></a>)}</div></section>)}{!all.length && <Empty><p>Dazu gibt es noch keinen Artikel.</p></Empty>}</Page>
 }
 const inline = (x: string) => x.split(/\*\*(.+?)\*\*/).map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p))
 /** Kleines Textformat: Leerzeile = Absatz, ## = Überschrift, - = Liste, **fett**. */
@@ -60,7 +60,7 @@ export function Rich({ text }: { text: string }) {
   flush(); return <>{out}</>
 }
 export function ArticlePage({ id }: { id: string }) {
-  const s = useApp(), a = allArticles(s).find(x => x.id === id)
-  if (!a) return <Page title="Artikel nicht gefunden" back="wissen"><p>Diesen Artikel gibt es nicht mehr.</p></Page>
+  const s = useApp(), a = [...s.articles, ...publicArticles(s)].find(x => x.id === id)
+  if (!a) return <Page title="Artikel nicht gefunden" back="wissen"><p>Diesen Artikel gibt es nicht, oder er wird noch fachlich geprüft.</p></Page>
   return <Page title={a.title} back="wissen" lead={a.summary}><article className="read">{a.health && !a.reviewed && <Note>Dieser Text beruht auf den unten genannten Quellen. Die redaktionelle Endprüfung steht noch aus.</Note>}<Rich text={a.body} />{a.sources.length > 0 && <section className="src"><h2>Quellen</h2><ul>{a.sources.map(x => <li key={x.url}>{/^https:\/\//.test(x.url) ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a> : x.title}</li>)}</ul></section>}{a.health && <small>Allgemeine Information, kein Ersatz für ärztliche oder individuelle Ernährungsberatung.</small>}</article></Page>
 }

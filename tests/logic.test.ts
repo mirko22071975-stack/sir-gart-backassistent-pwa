@@ -11,6 +11,8 @@ import { OVENS, PIZZA_FLOURS, STYLES, pizzaRecipe, suggestStarter, type Oven, ty
 import { SYMPTOMS, diagnose } from '../src/lib/problems'
 import { CATEGORIES, RECIPES } from '../src/data/recipes'
 import { ARTICLES } from '../src/data/articles'
+import { HEALTH_DRAFTS } from '../src/data/health-drafts'
+import { getState, publicArticles, setPack } from '../src/store'
 import { HOUR, MIN, parseNum } from '../src/lib/util'
 import type { JournalEntry, Timer } from '../src/lib/types'
 
@@ -97,8 +99,14 @@ describe('Rezeptdaten', () => {
     }
   })
   it('Gesundheitsartikel haben Quellen und warten auf Endprüfung', () => {
-    for (const a of ARTICLES.filter(a => a.health)) { expect(a.sources.length, a.id).toBeGreaterThan(0); expect(a.reviewed).toBe(false) }
-    expect(ARTICLES.filter(a => a.health)).toHaveLength(8)
+    for (const a of HEALTH_DRAFTS) { expect(a.sources.length, a.id).toBeGreaterThan(0); expect(a.reviewed).toBe(false) }
+    expect(HEALTH_DRAFTS).toHaveLength(8); expect(ARTICLES.filter(a => a.health && !a.reviewed)).toHaveLength(0)
+  })
+  it('ungeprüfte Gesundheitsartikel bleiben für Leser verborgen, geprüfte erscheinen', () => {
+    const ids = () => publicArticles(getState()).map(a => a.id), [d] = HEALTH_DRAFTS
+    expect(ids()).toEqual(ARTICLES.map(a => a.id))
+    setPack({ articles: [d!] }); expect(ids()).not.toContain(d!.id)
+    setPack({ articles: [{ ...d!, reviewed: true }] }); expect(ids()).toContain(d!.id); setPack({})
   })
 })
 describe('Backplaner', () => {
