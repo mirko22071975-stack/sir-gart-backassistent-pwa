@@ -1,12 +1,8 @@
 import { HEALTH, S, a } from './articles'
 import type { Article } from '../lib/types'
 
-/**
- * Gesundheitsartikel, deren fachliche Endprüfung noch aussteht. Sie sind nicht Teil der gebauten App.
- * Zum Lesen lokal mit `VITE_DRAFTS=1 npm run dev` starten.
- * Nach der Prüfung: Artikel nach articles.ts verschieben und dort als `{ ...a(…), reviewed: true }` eintragen.
- */
-export const HEALTH_DRAFTS: Article[] = [
+/** Gesundheitsartikel, von Mirko Niederprüm am 25. Dezember 2026 freigegeben. Bei inhaltlichen Änderungen erneut prüfen. */
+export const HEALTH_ARTICLES: Article[] = [
   a('ballaststoffe', HEALTH, 'Ballaststoffe', 'Mindestens 30 g am Tag empfiehlt die DGE. Vollkorn hilft dabei.', `Ballaststoffe sind weitgehend unverdauliche Pflanzenbestandteile. Die Deutsche Gesellschaft für Ernährung nennt für Erwachsene einen Richtwert von mindestens 30 g am Tag. Viele Menschen liegen darunter.
 
 ## Gut belegt
@@ -65,4 +61,4 @@ Eine weitere systematische Übersichtsarbeit sieht noch keinen klaren Konsens. M
 
 ## Für Menschen mit Diabetes
 Auch Sauerteigbrot enthält Kohlenhydrate und muss entsprechend berücksichtigt werden. Änderungen an Ernährung oder Medikation bitte mit dem Behandlungsteam besprechen.`, [S.glyc, S.ribet, S.stam]),
-]
+].map(x => ({ ...x, reviewed: true }))

@@ -3,7 +3,7 @@ import type { Article, BusyWindow, Course, Feeding, JournalEntry, PantryItem, Pr
 import { DEFAULT_WINDOWS } from './lib/planner'
 import { RECIPES } from './data/recipes'
 import { ARTICLES } from './data/articles'
-import { HEALTH_DRAFTS } from './data/health-drafts'
+import { HEALTH_ARTICLES } from './data/health'
 import { HOUR, uid } from './lib/util'
 
 export interface Settings { theme: 'auto' | 'light' | 'dark'; roomTemp: number; fridge: boolean; windows: BusyWindow[]; kwhPrice: number; ovenKw: number; notify: boolean; sound: boolean; leadMin: number }
@@ -77,10 +77,9 @@ let pack: { recipes: Recipe[]; articles: Article[] } = { recipes: [], articles: 
 export function setPack(p: Partial<typeof pack>) { pack = { recipes: Array.isArray(p.recipes) ? p.recipes : [], articles: Array.isArray(p.articles) ? p.articles : [] }; state = { ...state }; emit() }
 function merge<T extends { id: string }>(...lists: T[][]): T[] { const m = new Map<string, T>(); for (const l of lists) for (const x of l) m.set(x.id, x); return [...m.values()] }
 export const allRecipes = (s: State) => merge(RECIPES, pack.recipes, s.recipes).filter(r => !s.hiddenRecipes.includes(r.id))
-const DRAFTS = import.meta.env.VITE_DRAFTS ? HEALTH_DRAFTS : []
 /** Für Leser: Gesundheitsartikel erscheinen erst nach der Endprüfung. */
-export const publicArticles = (s: State) => allArticles(s).filter(a => !a.health || a.reviewed || !!import.meta.env.VITE_DRAFTS)
-export const allArticles = (s: State) => merge(ARTICLES, DRAFTS, pack.articles, s.articles)
+export const publicArticles = (s: State) => allArticles(s).filter(a => !a.health || a.reviewed)
+export const allArticles = (s: State) => merge(ARTICLES, HEALTH_ARTICLES, pack.articles, s.articles)
 export const isBuiltIn = (id: string) => RECIPES.some(r => r.id === id) || pack.recipes.some(r => r.id === id)
 
 export interface Toast { id: string; text: string; undo?: () => void }

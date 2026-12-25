@@ -18,8 +18,7 @@ Verpackung mit Capacitor. Abos für digitale Inhalte über die Bezahlsysteme der
 Meldefunktion, Moderation, Sperren, Ratenbegrenzung gegen Spam, Einwilligungen, Löschkonzept.
 
 ## Vor der Veröffentlichung zu klären
-- Impressum, Datenschutzerklärung, Barrierefreiheit und Verbraucherrecht
-- Endprüfung der acht Gesundheitsartikel. Bis dahin liegen sie in `src/data/health-drafts.ts` und fehlen in der gebauten App
+- Rechtliche Prüfung von Impressum und Datenschutzerklärung, Barrierefreiheit und Verbraucherrecht
 - Probebacken der als „noch nicht praktisch erprobt“ gekennzeichneten Rezepte
 - Eigene Fotos: In jedem Rezept hinterlegbar, bis dahin zeigt die App Illustrationen
 - Vor dem Verkauf von getrocknetem Starter: Registrierung als Lebensmittelunternehmen, Hygiene, Kennzeichnung inklusive Allergen Gluten, Verpackungsrecht
